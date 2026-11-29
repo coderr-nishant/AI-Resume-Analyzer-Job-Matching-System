@@ -4,6 +4,7 @@ const multer=require("multer");
 const {PDFParse}=require("pdf-parse");
 const fs=require("fs");
 const {analyzeResume}=require("./services/aiService");
+const { matchJobRoles } = require("./services/matchingService");
 
 const app = express();
 
@@ -39,11 +40,16 @@ app.post("/api/resume/upload", upload.single("resume"),async(req,res)=>{
         console.log("AI Analysis:");
         console.log(aiResult);
 
+        const jobMatches=matchJobRoles(aiResult.skills);
+        console.log("Job role Matches:");
+        console.log(jobMatches);
+
         await parser.destroy();
 
         res.json({
             message:"Resume uploaded and text extracted successfully",
-            analysis: aiResult
+            analysis: aiResult,
+            jobMatches:jobMatches
         });
     }
     catch(error){
