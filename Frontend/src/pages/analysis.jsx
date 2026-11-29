@@ -1,10 +1,14 @@
 
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function Resumeanalysis() {
   const location = useLocation();
 
+  const navigate = useNavigate();
+
   const analysis = location.state?.analysis;
+
+  const jobMatches = location.state?.jobMatches || [];
 
   if (!analysis) {
     return (
@@ -27,6 +31,54 @@ function Resumeanalysis() {
         </p>
 
         <h1>Resume Analysis</h1>
+
+        {/* Job Role Recommendations */}
+        <div className="analysis-card">
+        <h2>Recommended Job Roles</h2>
+
+        {jobMatches.length > 0 ? (
+          jobMatches.slice(0, 3).map((job, index) => (
+            <div className="job-match-item" key={index}>
+
+                <h3>{job.role}</h3>
+
+                <p>
+                    Match Score: <strong>{job.matchScore}%</strong>
+                </p>
+
+                <div className="match-progress">
+                    <div
+                        className="match-progress-fill"
+                        style={{ width: `${job.matchScore}%` }}
+                    ></div>
+                </div>
+
+                <p>Matching Skills:</p>
+
+                <div className="skills-container">
+                    {job.matchingSkills.map((skill, skillIndex) => (
+                        <span className="skill-badge" key={skillIndex}>
+                            {skill}
+                        </span>
+                    ))}
+                </div>
+
+            </div>
+                    ) )
+          ) : (
+        <p>No job recommendations available.</p>
+    )}
+</div>
+<button
+    className="explore-button"
+    onClick={() => navigate("/job-recommendations", {
+        state: {
+            jobMatches: jobMatches
+        }
+    })}
+>
+    Explore All Job Roles →
+</button>
 
         {/* Skills */}
         <div className="analysis-card">

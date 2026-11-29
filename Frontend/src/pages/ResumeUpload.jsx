@@ -65,7 +65,8 @@ async function testBackend() {
                 const data=await response.json();
                 navigate("/results",{
                     state:{
-                        analysis:data.analysis
+                        analysis:data.analysis,
+                        jobMatches:data.jobMatches
                     }
                 })
             }

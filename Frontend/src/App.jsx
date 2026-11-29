@@ -3,6 +3,8 @@ import ResumeUpload from "./pages/ResumeUpload";
 
 import ResumeAnalysis from "./pages/analysis";
 
+import JobRecommendations from "./pages/JobRecommendations";
+
 function Home(){
   const navigate=useNavigate();
   function handleGetStarted(){
@@ -30,6 +32,7 @@ function App(){
         <Route path="/" element={<Home />}/>
         <Route path="/upload" element={<ResumeUpload/>}/>
         <Route path="/results" element={<ResumeAnalysis/>}/>
+        <Route path="/job-recommendations" element={<JobRecommendations />} />
       </Routes>
     </BrowserRouter>
   )
