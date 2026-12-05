@@ -13,7 +13,7 @@ function JobRecommendations() {
 
                 <h1>Job Recommendations & Skill Gap Analysis</h1>
 
-                <p>
+                <p className="page-description">
                     Explore job roles that match your skills and identify
                     the skills you need to improve.
                 </p>
@@ -25,7 +25,16 @@ function JobRecommendations() {
 
                             <h2>{job.role}</h2>
 
-                            <h3>Match Score: {job.matchScore}%</h3>
+                            <div className="match-score">
+                                <div className="match-score-header">
+                                    <h3>Match Score</h3>
+                                    <span>{job.matchScore}%</span>
+                                </div>
+
+                                <div className="match-progress">
+                                <div className="match-progress-fill" style={{ width: `${job.matchScore}%` }}></div> //This line adds bar to the page.
+                            </div>
+                        </div>
 
                             {/* Matching Skills */}
                             <h3>Your Matching Skills</h3>
@@ -33,7 +42,7 @@ function JobRecommendations() {
                             <div className="skills-container">
                                 {job.matchingSkills.length > 0 ? (
                                     job.matchingSkills.map((skill, skillIndex) => (
-                                        <span className="skill-badge" key={skillIndex}>
+                                        <span className="skill-badge matching-skill" key={skillIndex}>
                                             {skill}
                                         </span>
                                     ))
@@ -48,7 +57,7 @@ function JobRecommendations() {
                             <div className="skills-container">
                                 {job.missingSkills.length > 0 ? (
                                     job.missingSkills.map((skill, skillIndex) => (
-                                        <span className="skill-badge" key={skillIndex}>
+                                        <span className="skill-badge missing-skill" key={skillIndex}>
                                             {skill}
                                         </span>
                                     ))
