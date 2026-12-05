@@ -32,54 +32,7 @@ function Resumeanalysis() {
 
         <h1>Resume Analysis</h1>
 
-        {/* Job Role Recommendations */}
-        <div className="analysis-card">
-        <h2>Recommended Job Roles</h2>
-
-        {jobMatches.length > 0 ? (
-          jobMatches.slice(0, 3).map((job, index) => (
-            <div className="job-match-item" key={index}>
-
-                <h3>{job.role}</h3>
-
-                <p>
-                    Match Score: <strong>{job.matchScore}%</strong>
-                </p>
-
-                <div className="match-progress">
-                    <div
-                        className="match-progress-fill"
-                        style={{ width: `${job.matchScore}%` }}
-                    ></div>
-                </div>
-
-                <p>Matching Skills:</p>
-
-                <div className="skills-container">
-                    {job.matchingSkills.map((skill, skillIndex) => (
-                        <span className="skill-badge" key={skillIndex}>
-                            {skill}
-                        </span>
-                    ))}
-                </div>
-
-            </div>
-                    ) )
-          ) : (
-        <p>No job recommendations available.</p>
-    )}
-</div>
-<button
-    className="explore-button"
-    onClick={() => navigate("/job-recommendations", {
-        state: {
-            jobMatches: jobMatches
-        }
-    })}
->
-    Explore All Job Roles →
-</button>
-
+        
         {/* Skills */}
         <div className="analysis-card">
           <h2>Skills</h2>
@@ -168,7 +121,15 @@ function Resumeanalysis() {
 
                 <h3>{project.name}</h3>
 
-                <p>{project.description}</p>
+                {Array.isArray(project.points) && project.points.length > 0 && (
+                <ul>
+                  {project.points.map((point, pointIndex) => (
+                    <li key={pointIndex}>
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                )}
 
               </div>
             ))
@@ -197,6 +158,78 @@ function Resumeanalysis() {
             <p>No certifications found.</p>
           )}
         </div>
+
+        {/* Job Role Recommendations */}
+        <div className="job-recommendations-section">
+        <h2>Recommended Job Roles</h2>
+
+        {jobMatches.length > 0 ? (
+          jobMatches.slice(0, 3).map((job, index) => (
+            <div className="analysis-card" key={index}>
+                <h2>{job.role}</h2>
+                {/* Match Score */}
+                <div className="match-score">
+                    <div className="match-score-header">
+                        <h3>Match Score</h3>
+                        <span>{job.matchScore}%</span>
+                    </div>
+                    <div className="match-progress">
+                        <div
+                            className="match-progress-fill"
+                            style={{ width: `${job.matchScore}%` }}
+                        ></div>
+                    </div>
+                </div>
+                {/* Matching Skills */}
+                <h3>Your Matching Skills</h3>
+                <div className="skills-container">
+                    {job.matchingSkills.length > 0 ? (
+                        job.matchingSkills.map((skill, skillIndex) => (
+                            <span
+                                className="skill-badge matching-skill"
+                                key={skillIndex}
+                            >
+                                {skill}
+                            </span>
+                        ))
+                    ) : (
+                        <p>No matching skills found.</p>
+                    )}
+                </div>
+                {/* Missing Skills */}
+                <h3>Skills to Improve</h3>
+                <div className="skills-container">
+                    {job.missingSkills.length > 0 ? (
+                        job.missingSkills.map((skill, skillIndex) => (
+                            <span
+                                className="skill-badge missing-skill"
+                                key={skillIndex}
+                            >
+                                {skill}
+                            </span>
+                        ))
+                    ) : (
+                        <p>You have all the required skills!</p>
+                    )}
+                </div>
+            </div>
+
+          ))
+        ) : (
+          <p>No job recommendations available.</p>
+        )}
+      </div>
+
+      <button
+        className="explore-button"
+        onClick={() => navigate("/job-recommendations", {
+        state: {
+            jobMatches: jobMatches
+        }
+        })}
+      >
+      Explore All Job Roles →
+      </button>
 
       </section>
 

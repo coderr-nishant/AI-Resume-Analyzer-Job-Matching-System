@@ -113,7 +113,7 @@ body{
 
 .analysis-container{
   width: 100%;
-  max-width: 900px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
@@ -124,17 +124,30 @@ body{
 
 .analysis-card {
   background-color: white;
-  padding: 28px;
-  margin-bottom: 20px;
+  padding: 30px;
+  margin-bottom: 24px;
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.analysis-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
 
 .analysis-card h2 {
   font-size: 24px;
-  margin-bottom: 18px;
+  color: #1e293b;
+  margin-bottom: 16px;
 }
 
+.analysis-card h3 {
+  font-size: 17px;
+  color: #374151;
+  margin: 20px 0 12px;
+}
 .analysis-card p {
   margin-bottom: 8px;
   line-height: 1.5;
@@ -158,7 +171,7 @@ body{
   padding: 8px 14px;
   border-radius: 20px;
   background-color: #eef2ff;
-  font-size: 14px;
+  font-size: 17.5px;
   font-weight: 600;
 }
 
@@ -234,4 +247,95 @@ body{
 
 .certification-item p {
   font-weight: 600;
+}
+
+
+/* Matching Skills */
+.matching-skill {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+/* Missing Skills */
+.missing-skill {
+  background-color: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+.match-score {
+  margin-bottom: 25px;
+}
+
+.match-score-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.match-score-header h3 {
+  margin: 0;
+}
+
+.match-score-header span {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.match-progress {
+  width: 100%;
+  height: 10px;
+  background-color: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.match-progress-fill {
+  height: 100%;
+  background-color: #2563eb;
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+
+.page-description {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #64748b;
+  margin-bottom: 30px;
+}
+
+.job-recommendations-section > h2 {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.job-recommendations-section .analysis-card {
+  margin-bottom: 24px;
+}
+
+.job-recommendations-section .analysis-card h3 {
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.explore-button {
+  display: block;
+  margin-bottom: 24px;
+  padding: 13px 24px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  
+}
+
+.explore-button:hover {
+  background-color: #1d4ed8;
 }

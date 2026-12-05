@@ -189,7 +189,7 @@ async function analyzeResume(resumeText) {
 
                 {
                 "name": "",
-                "description": ""
+                "points": []
                 }
 
                 Rules:
@@ -197,9 +197,13 @@ async function analyzeResume(resumeText) {
                 - Do not classify an achievement, award, event, competition, hackathon, workshop, conference, certification, course, club activity, or simple participation as a project by itself.
                 - A hackathon or competition may be associated with a project, but only extract the project if the actual project is clearly described.
                 - Do not create a project from a competition name alone.
-                - Do not invent project descriptions.
-                - Keep the description faithful to the resume.
-                - If no actual projects are present, return [].
+                - "points" must ALWAYS be an array of separate strings.
+                - Extract each clearly separate bullet point from the original resume as an individual array item.
+                - Preserve the original meaning and details of each point.
+                - Do not combine separate bullet points into one string.
+                - Do not invent project details.
+                - If a project has a paragraph instead of bullet points, preserve its description as one array item.
+                - If no project details are available, return [].
 
                 --------------------------------------------------
                 CERTIFICATIONS
@@ -243,17 +247,16 @@ async function analyzeResume(resumeText) {
                 6. Every "responsibilities" value is an array of strings.
 
                 7. "projects" is an array of objects with exactly:
-                "name", "description"
-
-                8. "certifications" is an array of objects with exactly:
+                "name", "points"
+                8. Every "points" value is an array of strings.
+                9. "certifications" is an array of objects with exactly:
                 "name", "organization"
-
-                9. Missing information is represented by "" or [].
-                10. No "N/A", "Unknown", or guessed information is used.
-                11. Multiple skills are never combined into one skill string.
-                12. Competitions and hackathons are not automatically classified as projects.
-                13. Do not add fields that are not requested.
-                14. Do not invent information.
+                10. Missing information is represented by "" or [].
+                11. No "N/A", "Unknown", or guessed information is used.
+                12. Multiple skills are never combined into one skill string.
+                13. Competitions and hackathons are not automatically classified as projects.
+                14. Do not add fields that are not requested.
+                15. Do not invent information.
 
                 Resume text:
 
