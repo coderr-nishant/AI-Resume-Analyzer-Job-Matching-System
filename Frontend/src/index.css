@@ -339,3 +339,32 @@ body{
 .explore-button:hover {
   background-color: #1d4ed8;
 }
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.form-group input {
+    padding: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #2563eb;
+}
+
+.error-message {
+    color: #dc2626;
+    margin-bottom: 15px;
+}

@@ -10,6 +10,7 @@ const app = express();
 
 const PORT = 5000;
 app.use(cors());
+app.use(express.json());
 const upload=multer({dest:"uploads/"});
 
 
@@ -19,6 +20,33 @@ app.get("/api/health", (req, res) => {
         status: "OK",
         message: "Backend is running"
     });
+});
+
+app.post("/api/jobs/search", (req, res) => {
+
+    const { jobRole, company, resumeSkills } = req.body;
+
+    if (!jobRole || !jobRole.trim()) {
+        return res.status(400).json({
+            message: "Job role is required."
+        });
+    }
+
+    if (!Array.isArray(resumeSkills)) {
+        return res.status(400).json({
+            message: "Resume skills must be provided."
+        });
+    }
+
+    res.json({
+        message: "Job search request received successfully.",
+        searchDetails: {
+            jobRole: jobRole.trim(),
+            company: company?.trim() || null,
+            resumeSkills: resumeSkills
+        }
+    });
+
 });
 
 app.post("/api/resume/upload", upload.single("resume"),async(req,res)=>{

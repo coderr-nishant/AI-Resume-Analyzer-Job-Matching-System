@@ -220,7 +220,7 @@ function Resumeanalysis() {
         )}
       </div>
 
-      <button
+      {/* <button
         className="explore-button"
         onClick={() => navigate("/job-recommendations", {
         state: {
@@ -229,6 +229,16 @@ function Resumeanalysis() {
         })}
       >
       Explore All Job Roles →
+      </button> */}
+      <button
+        className="explore-button"
+        onClick={() => navigate("/job-search", {
+          state: {
+            analysis: analysis
+          }
+        })}
+      >
+        Find Your Target Company →
       </button>
 
       </section>

@@ -3,7 +3,11 @@ import { useLocation } from "react-router-dom";
 function JobRecommendations() {
 
     const location = useLocation();
-    const jobMatches = location.state?.jobMatches || [];
+
+    const analysis = location.state?.analysis;
+    const jobRole = location.state?.jobRole;
+    const company = location.state?.company;
+    const searchDetails = location.state?.searchDetails;
 
     return (
         <main className="analysis-page">
@@ -18,61 +22,32 @@ function JobRecommendations() {
                     the skills you need to improve.
                 </p>
 
-                {jobMatches.length > 0 ? (
-                    jobMatches.map((job, index) => (
+                <div className="analysis-card">
 
-                        <div className="analysis-card" key={index}>
+                    <h2>Your Job Search Details</h2>
 
-                            <h2>{job.role}</h2>
+                    <h3>Selected Job Role</h3>
+                    <p>{jobRole}</p>
 
-                            <div className="match-score">
-                                <div className="match-score-header">
-                                    <h3>Match Score</h3>
-                                    <span>{job.matchScore}%</span>
-                                </div>
+                    <h3>Selected Company</h3>
+                    <p>{company || "No specific company selected"}</p>
 
-                                <div className="match-progress">
-                                <div className="match-progress-fill" style={{ width: `${job.matchScore}%` }}></div> //This line adds bar to the page.
-                            </div>
-                        </div>
+                    <h3>Your Resume Skills</h3>
 
-                            {/* Matching Skills */}
-                            <h3>Your Matching Skills</h3>
+                    <div className="skills-container">
+                        {analysis?.skills?.map((skill, index) => (
+                            <span className="skill-badge" key={index}>
+                                {skill}
+                            </span>
+                        ))}
+                    </div>
 
-                            <div className="skills-container">
-                                {job.matchingSkills.length > 0 ? (
-                                    job.matchingSkills.map((skill, skillIndex) => (
-                                        <span className="skill-badge matching-skill" key={skillIndex}>
-                                            {skill}
-                                        </span>
-                                    ))
-                                ) : (
-                                    <p>No matching skills found.</p>
-                                )}
-                            </div>
+                    <p>
+                        {searchDetails?.message ||
+                            "Job search information received."}
+                    </p>
 
-                            {/* Missing Skills */}
-                            <h3>Skills to Improve</h3>
-
-                            <div className="skills-container">
-                                {job.missingSkills.length > 0 ? (
-                                    job.missingSkills.map((skill, skillIndex) => (
-                                        <span className="skill-badge missing-skill" key={skillIndex}>
-                                            {skill}
-                                        </span>
-                                    ))
-                                ) : (
-                                    <p>You have all the required skills!</p>
-                                )}
-                            </div>
-
-                        </div>
-
-                    ))
-                ) : (
-                    <p>No job recommendations available.</p>
-                )}
-
+                </div>
             </section>
         </main>
     );
