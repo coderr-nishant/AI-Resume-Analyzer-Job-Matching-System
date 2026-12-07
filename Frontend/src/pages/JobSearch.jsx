@@ -5,9 +5,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 
         const location = useLocation();
         const navigate = useNavigate();
+        const analysis = location.state?.analysis;
+        const jobMatches = location.state?.jobMatches || [];
+        const preferences = location.state?.preferences;
+        const jobRole = preferences?.jobRole || "";
+        const company = preferences?.companyName || "";
 
-        const [jobRole, setJobRole] = useState("");
-        const [company, setCompany] = useState("");
         const [error, setError] = useState("");
         const [loading, setLoading] = useState(false); //This will help us display a loading message while the backend processes the request.
 
@@ -29,9 +32,9 @@ import { useLocation, useNavigate } from "react-router-dom";
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    jobRole: jobRole.trim(),
-                    company: company.trim(),
-                    resumeSkills: location.state?.analysis?.skills || []
+                    jobRole: jobRole,
+                    company: company,
+                    resumeSkills: analysis?.skills || []
                 })
             });
 
@@ -45,9 +48,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 
             navigate("/job-recommendations", {
                 state: {
-                    analysis: location.state?.analysis,
-                    jobRole: jobRole.trim(),
-                    company: company.trim(),
+                    analysis: analysis,
+                    jobMatches: jobMatches,
+                    preferences: preferences,
+                    jobRole: jobRole,
+                    company: company,
                     searchDetails: data.searchDetails
                 }
             });
@@ -69,56 +74,51 @@ import { useLocation, useNavigate } from "react-router-dom";
                 <h1>Find Your Target Company Match</h1>
 
                 <p className="page-description">
-                    Enter your desired job role and optionally specify
-                    a company to analyze your resume against its requirements.
+                    Review your job preferences and recommended roles before
+                    proceeding to company matching.
                 </p>
-
-                <div className="analysis-card">
 
                     <form onSubmit={handleSubmit}>
 
-                        <div className="form-group">
-                            <label htmlFor="jobRole">
-                                Which job role are you looking for? *
-                            </label>
+                        {/* Your Job Preferences */}
+                    <div className="analysis-card">
+                        <h2>Your Job Preferences</h2>
 
-                            <input
-                                type="text"
-                                id="jobRole"
-                                placeholder="e.g. Full Stack Developer"
-                                value={jobRole}
-                                onChange={(e) => setJobRole(e.target.value)}
-                            />
-                        </div>
+                        <p><strong>Target Job Role:</strong> {jobRole}</p>
 
-                        <div className="form-group">
-                            <label htmlFor="company">
-                                In which company are you looking for a job?
-                                (Optional)
-                            </label>
+                        <p>
+                            <strong>Target Company:</strong>{" "}
+                            {company || "Not specified"}
+                        </p>
+                    </div>
 
-                            <input
-                                type="text"
-                                id="company"
-                                placeholder="e.g. Microsoft"
-                                value={company}
-                                onChange={(e) => setCompany(e.target.value)}
-                            />
-                        </div>
+                    {/* Recommended Job Roles */}
+                    <div className="job-recommendations-section">
+                        <h2>Recommended Job Roles</h2>
 
-                        {error && <p className="error-message">{error}</p>}
+                        {jobMatches.length > 0 ? (
+                            jobMatches.slice(0, 3).map((job, index) => (
+                                <div className="analysis-card" key={index}>
+                                    <h3>{job.role}</h3>
+                                    <p>Match Score: {job.matchScore}%</p>
+                                </div>
+                            ))
+                        ) : (
+                            <p>No job recommendations available.</p>
+                        )}
+                    </div>
 
-                        <button
-                            type="submit"
-                            className="explore-button"
-                            disabled={loading}
-                        >
-                            {loading ? "Searching..." : "Search Companies →"}
-                        </button>
+                    {error && <p className="error-message">{error}</p>}
+
+                    <button
+                        type="submit"
+                        className="explore-button"
+                        disabled={loading}
+                    >
+                        {loading ? "Searching..." : "Search Companies →"}
+                    </button>
 
                     </form>
-
-                </div>
 
             </section>
         </main>

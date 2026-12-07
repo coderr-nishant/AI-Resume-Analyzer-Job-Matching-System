@@ -1,5 +1,5 @@
 import { useState } from "react";
-import{useNavigate} from "react-router-dom"
+import{useNavigate,useLocation} from "react-router-dom"
 
 
 
@@ -9,6 +9,10 @@ function ResumeUpload(){
     const[message,setMessage]=useState("");
 
     const navigate=useNavigate();
+
+    const location = useLocation();
+
+    const { jobRole = "", companyName = "" } = location.state || {};
 
 async function testBackend() {
     const response=await fetch("http://localhost:5000/api/health");
@@ -30,6 +34,10 @@ async function testBackend() {
     async function uploadResume(){
         setError("");
         setMessage("");
+            if(!jobRole.trim()){
+            setError("Please enter your desired job role.");
+            return;
+            }
             if(!resume){
                 setError("Please select a resume first.");
                 return;
@@ -53,6 +61,8 @@ async function testBackend() {
 
             const formData=new FormData();
             formData.append("resume",resume);
+            formData.append("jobRole", jobRole);
+            formData.append("companyName", companyName);
 
             try{
                 const response=await fetch("http://localhost:5000/api/resume/upload",
@@ -66,7 +76,8 @@ async function testBackend() {
                 navigate("/results",{
                     state:{
                         analysis:data.analysis,
-                        jobMatches:data.jobMatches
+                        jobMatches:data.jobMatches,
+                        preferences: data.preferences
                     }
                 })
             }

@@ -52,6 +52,21 @@ app.post("/api/jobs/search", (req, res) => {
 app.post("/api/resume/upload", upload.single("resume"),async(req,res)=>{
     try{
         console.log("File Received: ",req.file.originalname);
+        const { jobRole, companyName } = req.body;
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Please upload a resume."
+            });
+        }
+
+        if (!jobRole || !jobRole.trim()) {
+            return res.status(400).json({
+                message: "Job role is required."
+            });
+        }
+
+        console.log("Selected Job Role:", jobRole);
+        console.log("Selected Company:", companyName || "Not specified");
 
         const dataBuffer=fs.readFileSync(req.file.path);
 
@@ -76,6 +91,10 @@ app.post("/api/resume/upload", upload.single("resume"),async(req,res)=>{
 
         res.json({
             message:"Resume uploaded and text extracted successfully",
+            preferences: {
+            jobRole: jobRole.trim(),
+            companyName: companyName?.trim() || null
+            },
             analysis: aiResult,
             jobMatches:jobMatches
         });

@@ -7,10 +7,12 @@ import JobRecommendations from "./pages/JobRecommendations";
 
 import JobSearch from "./pages/JobSearch";
 
+import JobPreferences from "./pages/JobPreferences";
+
 function Home(){
   const navigate=useNavigate();
   function handleGetStarted(){
-    navigate("/upload");
+    navigate("/preferences");
   }
   return(
     <main className="home">
@@ -32,6 +34,7 @@ function App(){
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />}/>
+        <Route path="/preferences" element={<JobPreferences />} />
         <Route path="/upload" element={<ResumeUpload/>}/>
         <Route path="/results" element={<ResumeAnalysis/>}/>
         <Route path="/job-recommendations" element={<JobRecommendations />} />
