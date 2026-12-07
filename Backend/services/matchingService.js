@@ -1,17 +1,22 @@
+const { normalizeSkills } = require("./skillNormalizer");
 const jobRoles=require("../data/jobRoles");
 
 function matchJobRoles(resumeSkills){
-    const normalizedResumeSkills=resumeSkills.map(skill=>skill.toLowerCase().trim());
+    const normalizedResumeSkills = normalizeSkills(resumeSkills)
+    .map(skill => skill.toLowerCase().trim());
 
     const matches=jobRoles.map(job=>{
         let matchingSkills=[];
         let missingSkills = [];
 
-        job.skills.forEach(requireSkill=>{
-            if(normalizedResumeSkills.includes(requireSkill.toLowerCase())){
-                matchingSkills.push(requireSkill);
+        const normalizedJobSkills = normalizeSkills(job.skills)
+        .map(skill => skill.toLowerCase().trim());
+
+        normalizedJobSkills.forEach((requireSkill, index) => {
+            if (normalizedResumeSkills.includes(requireSkill)) {
+                matchingSkills.push(job.skills[index]);
             } else {
-            missingSkills.push(requireSkill);
+                missingSkills.push(job.skills[index]);
             }
         });
 
