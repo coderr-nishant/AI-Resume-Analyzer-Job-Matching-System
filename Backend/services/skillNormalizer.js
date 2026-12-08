@@ -15,7 +15,17 @@ const skillAliases = {
     "js": "JavaScript",
 
     "html5": "HTML",
-    "css3": "CSS"
+    "css3": "CSS",
+
+    "dbms": "Database Management Systems",
+
+    "operating systems": "Operating Systems",
+
+    "algorithms": "Algorithms",
+
+    "problem solving": "Problem Solving",
+
+    "system design": "System Design"
 };
 
 

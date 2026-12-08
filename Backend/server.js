@@ -3,8 +3,16 @@ const cors = require("cors");
 const multer=require("multer");
 const {PDFParse}=require("pdf-parse");
 const fs=require("fs");
-const {analyzeResume}=require("./services/aiService");
-const { matchJobRoles } = require("./services/matchingService");
+const {
+    analyzeResume,
+    analyzeJobDescription
+} = require("./services/aiService");
+
+const {
+    matchJobRoles,
+    matchCompanyRequirements,
+    matchJobDescription
+} = require("./services/matchingService");
 
 const app = express();
 
@@ -26,26 +34,87 @@ app.post("/api/jobs/search", (req, res) => {
 
     const { jobRole, company, resumeSkills } = req.body;
 
+    // Validate job role
     if (!jobRole || !jobRole.trim()) {
         return res.status(400).json({
             message: "Job role is required."
         });
     }
 
+    // Validate resume skills
     if (!Array.isArray(resumeSkills)) {
         return res.status(400).json({
             message: "Resume skills must be provided."
         });
     }
 
+    // Perform company-specific matching
+    const companyMatches = matchCompanyRequirements(
+        resumeSkills,
+        company || ""
+    );
+
+    // Check whether the requested company exists
+    if (company && companyMatches.length === 0) {
+        return res.status(404).json({
+            message: "Company not found in our dataset."
+        });
+    }
+
     res.json({
-        message: "Job search request received successfully.",
+        message: "Company matching completed successfully.",
+
         searchDetails: {
             jobRole: jobRole.trim(),
             company: company?.trim() || null,
-            resumeSkills: resumeSkills
+            companyMatches: companyMatches
         }
     });
+
+});
+
+app.post("/api/jobs/match-description", async (req, res) => {
+
+    try {
+        const { jobDescription, resumeSkills } = req.body;
+
+        // Validate job description
+        if (!jobDescription || !jobDescription.trim()) {
+            return res.status(400).json({
+                message: "Job description is required."
+            });
+        }
+
+        // Validate resume skills
+        if (!Array.isArray(resumeSkills)) {
+            return res.status(400).json({
+                message: "Resume skills must be provided."
+            });
+        }
+
+        // Extract job requirements using AI
+        const jobAnalysis = await analyzeJobDescription(jobDescription);
+
+        // Compare job requirements with resume skills
+        const matchingResult = matchJobDescription(
+            resumeSkills,
+            jobAnalysis
+        );
+
+        res.json({
+            message: "Job description analyzed and matched successfully.",
+            jobAnalysis: jobAnalysis,
+            matchingResult: matchingResult
+        });
+
+    } catch (error) {
+
+        console.error("Job description matching error:", error);
+
+        res.status(500).json({
+            message: "Failed to analyze and match job description."
+        });
+    }
 
 });
 

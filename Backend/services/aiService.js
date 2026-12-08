@@ -276,9 +276,95 @@ async function analyzeResume(resumeText) {
 
     } catch(error){
         console.error("AI analysis error:",error);
-        throw new error("Failed to analyze the resume with AI.")
+        throw new Error("Failed to analyze the resume with AI.")
     }
     
 }
 
-module.exports = { analyzeResume };
+async function analyzeJobDescription(jobDescription) {
+
+    try {
+        const response = await fetch("http://localhost:11434/api/generate", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                model: "qwen2.5:7b",
+
+                prompt: `You are a job description analysis system.
+
+                Your task is to extract job requirements from the
+                provided job description.
+
+                Extract only information explicitly mentioned.
+                Do not invent or guess information.
+
+                Return ONLY valid JSON.
+
+                Use exactly this structure:
+
+                {
+                    "jobTitle": "",
+                    "requiredSkills": [],
+                    "preferredSkills": [],
+                    "responsibilities": [],
+                    "experienceLevel": ""
+                }
+
+                Rules:
+
+                1. jobTitle:
+                   Extract the job title mentioned in the description.
+
+                2. requiredSkills:
+                   Extract technical and professional skills
+                   explicitly mentioned as required or essential.
+
+                3. preferredSkills:
+                   Extract skills explicitly mentioned as preferred,
+                   desirable, or optional.
+
+                4. responsibilities:
+                   Extract the main responsibilities as separate strings.
+
+                5. experienceLevel:
+                   Extract the experience level if explicitly mentioned.
+                   Otherwise return an empty string.
+
+                6. Return every skill as a separate string.
+                7. Do not duplicate skills.
+                8. Do not invent missing information.
+                9. Use empty strings or empty arrays for missing information.
+                10. Return no additional JSON properties.
+
+                Job Description:
+
+                ${jobDescription}`,
+
+                stream: false,
+                format: "json"
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Ollama request failed");
+        }
+
+        const data = await response.json();
+
+        const analysis = JSON.parse(data.response);
+
+        return analysis;
+
+    } catch (error) {
+
+        console.error("Job description analysis error:", error);
+
+        throw new Error("Failed to analyze the job description with AI.");
+    }
+}
+
+module.exports = { analyzeResume,analyzeJobDescription };
