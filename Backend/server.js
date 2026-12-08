@@ -9,10 +9,17 @@ const {
 } = require("./services/aiService");
 
 const {
-    matchJobRoles,
-    matchCompanyRequirements,
-    matchJobDescription
+    matchJobDescription,
+    matchVerifiedCompanyRequirements
 } = require("./services/matchingService");
+
+const {
+    getCompanyByName,
+    getAllCompanies
+} = require("./services/companyRegistryService");
+const {
+    getCompanyRoleRequirements
+} = require("./services/companyRequirementsService");
 
 const app = express();
 
@@ -34,9 +41,18 @@ app.post("/api/jobs/search", (req, res) => {
 
     const { jobRole, company, resumeSkills } = req.body;
 
-    // Validate job role
-    if (!jobRole || !jobRole.trim()) {
+    // Validate company
+    if (!company || typeof company !== "string" || !company.trim()) {
         return res.status(400).json({
+            status: "invalid_input",
+            message: "Company name is required."
+        });
+    }
+
+    // Validate job role
+    if (!jobRole || typeof jobRole !== "string" || !jobRole.trim()) {
+        return res.status(400).json({
+            status: "invalid_input",
             message: "Job role is required."
         });
     }
@@ -44,31 +60,37 @@ app.post("/api/jobs/search", (req, res) => {
     // Validate resume skills
     if (!Array.isArray(resumeSkills)) {
         return res.status(400).json({
+            status: "invalid_input",
             message: "Resume skills must be provided."
         });
     }
 
-    // Perform company-specific matching
-    const companyMatches = matchCompanyRequirements(
-        resumeSkills,
-        company || ""
+    // Retrieve requirements for the exact company and role
+    const profile = getCompanyRoleRequirements(
+        company,
+        jobRole
     );
 
-    // Check whether the requested company exists
-    if (company && companyMatches.length === 0) {
-        return res.status(404).json({
-            message: "Company not found in our dataset."
+    if (profile.status === "company_not_found") {
+        return res.status(404).json(profile);
+    }
+
+    if (profile.status !== "available") {
+        return res.json({
+            message: "Company-role requirements are currently unavailable.",
+            matchingResult: profile
         });
     }
 
-    res.json({
-        message: "Company matching completed successfully.",
+    // Match resume against verified requirements
+    const matchingResult = matchVerifiedCompanyRequirements(
+        resumeSkills,
+        profile
+    );
 
-        searchDetails: {
-            jobRole: jobRole.trim(),
-            company: company?.trim() || null,
-            companyMatches: companyMatches
-        }
+    res.json({
+        message: "Company-role matching completed successfully.",
+        matchingResult
     });
 
 });
@@ -120,15 +142,23 @@ app.post("/api/jobs/match-description", async (req, res) => {
 
 app.post("/api/resume/upload", upload.single("resume"),async(req,res)=>{
     try{
-        console.log("File Received: ",req.file.originalname);
-        const { jobRole, companyName } = req.body;
-        if (!req.file) {
-            return res.status(400).json({
-                message: "Please upload a resume."
-            });
-        }
+         const { jobRole, companyName } = req.body;
 
-        if (!jobRole || !jobRole.trim()) {
+    if (!req.file) {
+        return res.status(400).json({
+            message: "Please upload a resume."
+        });
+    }
+
+    console.log("File Received:", req.file.originalname);
+
+    if (!companyName || !companyName.trim()) {
+        return res.status(400).json({
+            message: "Company name is required."
+        });
+    }
+
+        if (typeof jobRole !== "string" || !jobRole.trim()) {
             return res.status(400).json({
                 message: "Job role is required."
             });
@@ -152,29 +182,88 @@ app.post("/api/resume/upload", upload.single("resume"),async(req,res)=>{
         console.log("AI Analysis:");
         console.log(aiResult);
 
-        const jobMatches=matchJobRoles(aiResult.skills);
-        console.log("Job role Matches:");
-        console.log(jobMatches);
+        const profile = getCompanyRoleRequirements(
+    companyName,
+    jobRole
+);
+
+let companyMatch;
+
+if (profile.status === "available") {
+
+    companyMatch = matchVerifiedCompanyRequirements(
+        aiResult.skills,
+        profile
+    );
+
+} else {
+
+    companyMatch = profile;
+
+}
+
+console.log("Company-role matching result:");
+console.log(companyMatch);
 
         await parser.destroy();
 
         res.json({
-            message:"Resume uploaded and text extracted successfully",
-            preferences: {
-            jobRole: jobRole.trim(),
-            companyName: companyName?.trim() || null
-            },
-            analysis: aiResult,
-            jobMatches:jobMatches
-        });
+    message: "Resume uploaded and analyzed successfully.",
+
+    preferences: {
+        jobRole: jobRole.trim(),
+        companyName: companyName.trim()
+    },
+
+    analysis: aiResult,
+
+    companyMatch: companyMatch
+});
     }
     catch(error){
         console.error("Error processing resume:",error);
 
         res.status(500).json({
             message:"Failed to process resume!"
+            ,error: error.message
         });
     }
+});
+
+// Get all registered companies
+app.get("/api/companies", (req, res) => {
+
+    res.json({
+        companies: getAllCompanies()
+    });
+
+});
+
+
+// Find a company by name
+app.get("/api/companies/lookup", (req, res) => {
+
+    const { name } = req.query;
+
+    if (!name || !name.trim()) {
+        return res.status(400).json({
+            message: "Company name is required."
+        });
+    }
+
+    const company = getCompanyByName(name);
+
+    if (!company) {
+        return res.status(404).json({
+            message: "Company not found in registry."
+        });
+    }
+
+    res.json({
+        message: "Company found successfully.",
+        company: company
+    });
+
 });
 
 app.listen(PORT, () => {

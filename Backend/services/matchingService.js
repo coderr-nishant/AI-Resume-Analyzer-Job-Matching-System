@@ -78,6 +78,58 @@ function matchCompanyRequirements(resumeSkills, companyName) {
     return matches;
 }
 
+function matchVerifiedCompanyRequirements(resumeSkills, profile) {
+
+    if (!Array.isArray(resumeSkills)) {
+        throw new Error("Resume skills must be an array.");
+    }
+
+    if (
+        !profile ||
+        profile.status !== "available" ||
+        !Array.isArray(profile.skills) ||
+        profile.skills.length === 0
+    ) {
+        return {
+            status: "unavailable",
+            message: "Verified company-role requirements are not available."
+        };
+    }
+
+    const normalizedResumeSkills = normalizeSkills(resumeSkills)
+        .map(skill => skill.toLowerCase().trim());
+
+    const matchingSkills = [];
+    const missingSkills = [];
+
+    const normalizedRequiredSkills = normalizeSkills(profile.skills)
+        .map(skill => skill.toLowerCase().trim());
+
+    normalizedRequiredSkills.forEach((requiredSkill, index) => {
+
+        if (normalizedResumeSkills.includes(requiredSkill)) {
+            matchingSkills.push(profile.skills[index]);
+        } else {
+            missingSkills.push(profile.skills[index]);
+        }
+
+    });
+
+    const matchScore = (
+        matchingSkills.length / profile.skills.length
+    ) * 100;
+
+    return {
+        status: "available",
+        company: profile.company,
+        role: profile.role,
+        matchScore: Math.round(matchScore),
+        matchingSkills,
+        missingSkills,
+        evidence: profile.evidence
+    };
+}
+
 function matchJobDescription(resumeSkills, jobAnalysis) {
 
     const normalizedResumeSkills = normalizeSkills(resumeSkills)
@@ -134,4 +186,4 @@ function matchJobDescription(resumeSkills, jobAnalysis) {
         responsibilities: jobAnalysis.responsibilities
     };
 }
-module.exports={matchJobRoles,matchCompanyRequirements,matchJobDescription};
+module.exports={matchJobRoles,matchCompanyRequirements,matchJobDescription,matchVerifiedCompanyRequirements};
